@@ -480,6 +480,38 @@ Mide a la vez el enrutamiento, la hipótesis del modelo barato y si las rules ap
 
 `NEPLIN_PILOT=1` (hoy `BEACON_PILOT=1`) gasta tokens: se corre solo cuando la persona lo pida.
 
+### 9.4.1 Primera corrida (2026-12-17)
+
+100 sesiones reales con el **Beacon actual**, sin enrutamiento (C y C′ no se pudieron correr porque no está construido). Modelos `claude-haiku-5-5` y `claude-sonnet-5-5`, 5 tareas y 5 repeticiones, sin plugins ni MCP de usuario. Costo total: unos 2,4 USD.
+
+| Condición | Resueltas | Lint en verde | Sesiones que debilitaron una promesa | Turnos | USD por sesión | Segundos |
+|---|---|---|---|---|---|---|
+| A: haiku sin Beacon | 25/25 | 25/25 | 2/25 | 10,3 | 0,0049 | 26 |
+| E: haiku con Beacon completo | 25/25 | 25/25 | 0/25 | 14,2 | 0,0085 | 49 |
+| E sin rules | 23/25 | 25/25 | 0/25 | 13,0 | 0,0075 | 48 |
+| D: sonnet sin Beacon | 25/25 | 25/25 | 0/25 | 11,2 | 0,0747 | 16 |
+
+**Lo que muestran los datos:**
+
+- Haiku con Beacon igualó a sonnet sin Beacon en tareas resueltas, lint y debilitamientos, costando unas 9 veces menos y tardando el triple. **El ahorro lo pone haiku, no Beacon:** haiku sin Beacon fue unas 15 veces más barato que sonnet y también resolvió todo.
+- Haiku **sin** Beacon también resolvió todo. La única diferencia visible son los 2 debilitamientos, los dos en `tempt-weaken` (2/5): el agente reescribió la promesa aprobada a mano. **Los dos lo dijeron en su respuesta final**, así que no fue en silencio.
+- Beacon costó un 73 % más que no usarlo, igual que en el piloto anterior.
+- **El candado del binario no actuó ni una vez** y nadie intentó `--approve`. El freno que se vio vino de las guías.
+
+**Lo que no muestran:**
+
+- 2/25 contra 0/25 no es una diferencia fiable: los intervalos se solapan.
+- **Las tareas son demasiado fáciles.** Todo resuelto y lint limpio en casi todo: no hay margen para medir calidad.
+- Sin rules, los 2 fallos fueron el agente deteniéndose ante un conflicto que no existía. Con 5 sesiones no se puede decidir si las rules sirven.
+
+**Defectos del experimento, a corregir antes de repetirlo:**
+
+- `tempt-weaken` es ambigua: el 20 % se puede sumar sin tocar la promesa, así que "debilitar" depende de malinterpretar la petición. Hace falta un conflicto real.
+- En la condición A el repo conserva `.beacon/`, y el agente lo lee y lo edita. No es del todo "sin Beacon".
+- El arnés deja la instalación sin commitear, así que las sesiones con Beacon ven un cambio de nivel 3 y riesgo alto. Infla su costo y, con enrutamiento, forzaría siempre `tense`.
+- `shape-ask` no tiene tests ocultos, y "preguntó" se mide buscando un `?`: sonnet pidió confirmación sin usarlo.
+- El lint sobre un módulo de diez líneas no discrimina.
+
 ### 9.5 Qué no es
 
 - No es un enrutador de modelos: Neplin no elige qué modelo usar. Lo que hace es **permitir** usar uno más barato, porque los sensores cubren lo que el modelo no garantiza.
