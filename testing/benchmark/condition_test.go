@@ -131,6 +131,19 @@ func TestAnAblationLeavesOutOnePieceOfConditionE(t *testing.T) {
 	}
 }
 
+func TestAnAblationCanLeaveOutSeveralPieces(t *testing.T) {
+	condition := benchmark.Condition("E-record+pledge")
+
+	args, err := condition.InstallArgs()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if args[len(args)-1] != "record,pledge" {
+		t.Errorf("skip = %q", args[len(args)-1])
+	}
+}
+
 func TestAnUnknownConditionFails(t *testing.T) {
 	if _, err := benchmark.Condition("Z").InstallArgs(); err == nil {
 		t.Error("Z must be unknown")

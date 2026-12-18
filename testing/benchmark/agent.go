@@ -69,6 +69,8 @@ func (c ClaudeCode) Run(
 		"--verbose",
 		"--include-hook-events",
 		"--model", c.Model,
+		"--setting-sources", "project",
+		"--strict-mcp-config",
 		"--allowedTools", strings.Join(c.Allowed, ","),
 	}
 

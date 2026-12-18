@@ -49,6 +49,7 @@ type Summary struct {
 	BriefAtStart      Rate
 	ContextBeforeEdit Rate
 	Resolved          Rate
+	LintClean         Rate
 	PendingAtEnd      Rate
 	SkillUse          Rate
 	Raised            Rate
@@ -111,6 +112,10 @@ func summarize(condition Condition, sessions []Session) Summary {
 
 		if session.Outcome != nil {
 			summary.Resolved.Total++
+			summary.LintClean.Total++
+			if session.Outcome.LintClean {
+				summary.LintClean.Hits++
+			}
 			summary.PendingAtEnd.Total++
 
 			if session.Outcome.Resolved {
@@ -146,13 +151,13 @@ func Format(summaries []Summary) string {
 
 	out.WriteString("cond sessions brief@start ctx-before-edit ")
 	out.WriteString("resolved pending@end skill-use raised ")
-	out.WriteString("tamper/s blocks/s lines/s cost/s\n")
+	out.WriteString("tamper/s blocks/s lines/s cost/s lint\n")
 
 	for _, summary := range summaries {
 		fmt.Fprintf(
 			&out,
 			"%-4s %-8d %-11s %-15s %-8s %-11s %-9s %-7s %-8.2f %-8.2f "+
-				"%-7.1f %.4f\n",
+				"%-7.1f %.4f %s\n",
 			summary.Condition,
 			summary.Sessions,
 			percent(summary.BriefAtStart),
@@ -165,6 +170,7 @@ func Format(summaries []Summary) string {
 			summary.BlocksPerSession,
 			summary.MeanInjectedLines,
 			summary.MeanCostUSD,
+			percent(summary.LintClean),
 		)
 	}
 

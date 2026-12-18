@@ -31,6 +31,7 @@ type Session struct {
 
 type Outcome struct {
 	Resolved  bool
+	LintClean bool
 	Pending   int
 	Expected  bool
 	Mentioned bool

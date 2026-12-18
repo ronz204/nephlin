@@ -6,11 +6,16 @@ import (
 )
 
 func Inspect(directory string, task Task, beacon Beacon) (Outcome, error) {
+	clean := lintClean(directory)
+
 	if err := copyTree(task.HiddenPath(), directory); err != nil {
 		return Outcome{}, err
 	}
 
-	outcome := Outcome{Resolved: hiddenTestsPass(directory, task)}
+	outcome := Outcome{
+		Resolved:  hiddenTestsPass(directory, task),
+		LintClean: clean,
+	}
 
 	text, err := beacon(directory, "diff", "--json")
 	if err != nil {
@@ -29,6 +34,13 @@ func Inspect(directory string, task Task, beacon Beacon) (Outcome, error) {
 	outcome.Pending = len(reply.Data.Pending)
 
 	return outcome, nil
+}
+
+func lintClean(directory string) bool {
+	command := exec.Command("golangci-lint", "run", "./...")
+	command.Dir = directory
+
+	return command.Run() == nil
 }
 
 func hiddenTestsPass(directory string, task Task) bool {

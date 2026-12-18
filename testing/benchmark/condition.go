@@ -61,7 +61,7 @@ func (c Condition) InstallArgs() ([]string, error) {
 
 	name := string(c)
 	if piece, ablation := strings.CutPrefix(name, ablationPrefix); ablation {
-		return []string{"install", "--approve", "--skip", piece}, nil
+		return []string{"install", "--approve", "--skip", strings.ReplaceAll(piece, "+", ",")}, nil
 	}
 
 	return nil, fmt.Errorf("unknown condition %q", c)
